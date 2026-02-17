@@ -9,7 +9,7 @@ This folder contains a SwiftUI iOS app implementation for an on-device live came
 - Spoken responses using `AVSpeechSynthesizer`
 - Intent personalization stored fully on device
 - Federated update payload generation (weights only, no raw camera frames)
-- FastVLM CoreML inference adapter with automatic fallback if model is missing
+- FastVLM 1.5B on-device runtime (MLX + FastViTHD) with fallback analyzer
 
 ## Folder Structure
 
@@ -30,6 +30,10 @@ ios/VisionAssistantIOS/
     FastVLMCoreMLEngine.swift
     FallbackVisionEngine.swift
     CompositeVisionEngine.swift
+    FastVLMRuntime/
+      FastVLM.swift
+      MediaProcessingExtensions.swift
+      FastVLMMLXEngine.swift
   Personalization/
     IntentPersonalizationStore.swift
     FederatedLearningClient.swift
@@ -40,22 +44,23 @@ ios/VisionAssistantIOS/
     Info.plist.template
 ```
 
-## Deploy to iPhone 16 Pro Max
+## Deploy to iPhone (FastVLM 1.5B)
 
 You need full Xcode installed (Command Line Tools alone are not enough for iPhone SDK builds).
 
-1. Open Xcode and create a new `App` project (`iOS`, `SwiftUI`, `Swift`).
-2. Copy all files from this folder into the Xcode project target.
-3. Add `Support/Info.plist.template` keys into your target `Info.plist`.
-4. Set deployment target to iOS 17.0+.
-5. Add your CoreML FastVLM model artifact to the app bundle:
-   - compiled model name expected by default: `FastVLMVisionAssistant.mlmodelc`
-   - or set `FASTVLM_MODEL_NAME` in `Info.plist` to your model name (without extension)
-   - expected input names: `image` (pixel buffer), `prompt` (string)
-   - expected output names: `response` or `text` (string)
-   - optional outputs: `confidence` (double), `should_speak` (int)
-6. Select your iPhone 16 Pro Max as run destination and run.
-7. Set `FEDERATED_ENDPOINT` in `Info.plist` if you want FL sync to this repo server.
+1. Ensure `ios/VisionAssistantIOS/FastVLM/model` contains Apple FastVLM 1.5B files:
+   - `config.json`
+   - `model.safetensors` (or shards + index)
+   - tokenizer files
+   - `fastvithd.mlpackage`
+2. Generate/open the project:
+   - `cd ios/VisionAssistantIOS`
+   - `xcodegen generate`
+   - `open VisionAssistantIOS.xcodeproj`
+3. Let Xcode resolve Swift packages (`mlx-swift`, `mlx-swift-examples`, `swift-transformers`).
+4. Build once. If prompted, install the Metal toolchain component from Xcode.
+5. Select your iPhone as run destination and run.
+6. Set `FEDERATED_ENDPOINT` in `Info.plist` if you want FL sync to this repo server.
 
 ### Optional: Generate Project with XcodeGen
 
@@ -84,6 +89,17 @@ open VisionAssistantIOS.xcodeproj
 
 ## FastVLM Notes
 
-If `FastVLMVisionAssistant.mlmodelc` is not bundled, app falls back to OCR/light-based analysis to remain functional.
+- Primary runtime is MLX FastVLM (1.5B). If it cannot initialize, app falls back to CoreML adapter, then OCR/light fallback.
+- To debug load/inference issues, check Xcode console logs prefixed with `[FastVLM]`.
 
-To debug load/inference issues, check Xcode console logs prefixed with `[FastVLM]`.
+### Common Build Issue
+
+If build fails with:
+
+`cannot execute tool 'metal' due to missing Metal Toolchain`
+
+run:
+
+```bash
+xcodebuild -downloadComponent MetalToolchain
+```

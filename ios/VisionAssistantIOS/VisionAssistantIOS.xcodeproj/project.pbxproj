@@ -3,45 +3,77 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 63;
+	objectVersion = 77;
 	objects = {
 
 /* Begin PBXBuildFile section */
+		15D0F73D54FF29FE89E1BF0B /* MLXFast in Frameworks */ = {isa = PBXBuildFile; productRef = FB4C808DDCDAB50FE9949CED /* MLXFast */; };
 		1967FAC89978146A818DBA9F /* TTSService.swift in Sources */ = {isa = PBXBuildFile; fileRef = FEE1074B6A13B2E8EF0E9DB6 /* TTSService.swift */; };
+		1A7C748DE2271264586B9D65 /* Transformers in Frameworks */ = {isa = PBXBuildFile; productRef = CFC4B4A389B320D886885C72 /* Transformers */; };
+		1C58039A45DA0407D56AC8B6 /* MLXLMCommon in Frameworks */ = {isa = PBXBuildFile; productRef = C338FBB55E367827A40A861F /* MLXLMCommon */; };
 		20BCA5062C99A4AECE712C64 /* CameraPreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A9BFD02825392CAF6090C10 /* CameraPreviewView.swift */; };
 		2513AC0A744E6E434E3F3F14 /* VLMEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = E6756A1B67F1BD748DA3AEC3 /* VLMEngine.swift */; };
+		2B25FA84B76F0FCA746884F6 /* MediaProcessingExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01F3E306147C22581CF3131B /* MediaProcessingExtensions.swift */; };
+		3386CF6A6FFF032AC1CF10CF /* MLX in Frameworks */ = {isa = PBXBuildFile; productRef = EFD17A7A989961B651EC5D6A /* MLX */; };
 		3C979A1361C7CCC70468DC31 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6EEE9C3C2D019A9BCC5A2CD /* ContentView.swift */; };
+		40426758E4AA85EB090EA8D0 /* MLXNN in Frameworks */ = {isa = PBXBuildFile; productRef = C4168EAFF2725297C38F3F65 /* MLXNN */; };
+		49E91EB781325B7F16DA9056 /* FastVLMMLXEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77E2FDCEF167A1CD580AAA4D /* FastVLMMLXEngine.swift */; };
 		4A1346AA1E13946B8C5C002F /* AssistantViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B57C2ADE755CFA11E108AFA0 /* AssistantViewModel.swift */; };
+		4A9541D9B58CBB21B39008A5 /* FastVLM.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBA09C1EE5B5EEE69B98FE46 /* FastVLM.swift */; };
 		6FA5AAECA81EBA5445519FEC /* FederatedModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2205D67090880E61E8AAFBB1 /* FederatedModels.swift */; };
 		715607AB3D9AF207009EF7EB /* FastVLMCoreMLEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54CC5380F297FBAF2A6C0B1C /* FastVLMCoreMLEngine.swift */; };
+		81918BE156534C91336BCC91 /* MLXRandom in Frameworks */ = {isa = PBXBuildFile; productRef = F2D9B5A304ADA262CD3F851E /* MLXRandom */; };
 		B4211862C2FF7C917C8E170E /* CompositeVisionEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26BA7AB2C9D9B0BA817DFD2E /* CompositeVisionEngine.swift */; };
+		B630C1CFC1C61CD5AB2500A4 /* model in Resources */ = {isa = PBXBuildFile; fileRef = B1420BD1FF1B3215579A234C /* model */; };
 		BD25028A2A30E750916D004E /* AssistantModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74512B3E16685F667DEC3AFD /* AssistantModels.swift */; };
 		C17429F97C057FB716097634 /* VisionAssistantIOSApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 459A199C233D1D7D53507C2A /* VisionAssistantIOSApp.swift */; };
 		C785830E9C23CCB13BF5C137 /* SpeechService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D0A3D9801C0B35AAA1CBFA6 /* SpeechService.swift */; };
 		C8950933C54FFF5897C1CA24 /* CameraFeedService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 509C16A876FF2AC31382D0D0 /* CameraFeedService.swift */; };
 		C97C8A7A44150C8D551F1E7E /* FallbackVisionEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC0AE25667992F54F4007992 /* FallbackVisionEngine.swift */; };
+		E57359A6421184BC7F45F600 /* MLXVLM in Frameworks */ = {isa = PBXBuildFile; productRef = F534673711E6F7DDE7A17D45 /* MLXVLM */; };
 		F036485F510B3A8110DEA0CC /* IntentPersonalizationStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F99D1950EF0D703DE0C94CD /* IntentPersonalizationStore.swift */; };
 		F07C61EFE65AB33C117F19C4 /* FederatedLearningClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCDD400C2490823489DF2EB7 /* FederatedLearningClient.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		01F3E306147C22581CF3131B /* MediaProcessingExtensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaProcessingExtensions.swift; sourceTree = "<group>"; };
 		2205D67090880E61E8AAFBB1 /* FederatedModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FederatedModels.swift; sourceTree = "<group>"; };
 		26BA7AB2C9D9B0BA817DFD2E /* CompositeVisionEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompositeVisionEngine.swift; sourceTree = "<group>"; };
-		3B4D4C7B4BD01E3B2CC55F95 /* VisionAssistantIOS.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = VisionAssistantIOS.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		3B4D4C7B4BD01E3B2CC55F95 /* VisionAssistantIOS.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = VisionAssistantIOS.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		459A199C233D1D7D53507C2A /* VisionAssistantIOSApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VisionAssistantIOSApp.swift; sourceTree = "<group>"; };
 		4F99D1950EF0D703DE0C94CD /* IntentPersonalizationStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IntentPersonalizationStore.swift; sourceTree = "<group>"; };
 		509C16A876FF2AC31382D0D0 /* CameraFeedService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraFeedService.swift; sourceTree = "<group>"; };
 		54CC5380F297FBAF2A6C0B1C /* FastVLMCoreMLEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FastVLMCoreMLEngine.swift; sourceTree = "<group>"; };
 		74512B3E16685F667DEC3AFD /* AssistantModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AssistantModels.swift; sourceTree = "<group>"; };
+		77E2FDCEF167A1CD580AAA4D /* FastVLMMLXEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FastVLMMLXEngine.swift; sourceTree = "<group>"; };
 		8D0A3D9801C0B35AAA1CBFA6 /* SpeechService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeechService.swift; sourceTree = "<group>"; };
 		9A9BFD02825392CAF6090C10 /* CameraPreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraPreviewView.swift; sourceTree = "<group>"; };
+		B1420BD1FF1B3215579A234C /* model */ = {isa = PBXFileReference; lastKnownFileType = folder; name = model; path = FastVLM/model; sourceTree = SOURCE_ROOT; };
 		B57C2ADE755CFA11E108AFA0 /* AssistantViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AssistantViewModel.swift; sourceTree = "<group>"; };
+		BBA09C1EE5B5EEE69B98FE46 /* FastVLM.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FastVLM.swift; sourceTree = "<group>"; };
 		C6EEE9C3C2D019A9BCC5A2CD /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		CC0AE25667992F54F4007992 /* FallbackVisionEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FallbackVisionEngine.swift; sourceTree = "<group>"; };
 		DCDD400C2490823489DF2EB7 /* FederatedLearningClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FederatedLearningClient.swift; sourceTree = "<group>"; };
 		E6756A1B67F1BD748DA3AEC3 /* VLMEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VLMEngine.swift; sourceTree = "<group>"; };
 		FEE1074B6A13B2E8EF0E9DB6 /* TTSService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TTSService.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		B554AED4B8CC3777CA2BC568 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				3386CF6A6FFF032AC1CF10CF /* MLX in Frameworks */,
+				15D0F73D54FF29FE89E1BF0B /* MLXFast in Frameworks */,
+				40426758E4AA85EB090EA8D0 /* MLXNN in Frameworks */,
+				81918BE156534C91336BCC91 /* MLXRandom in Frameworks */,
+				1C58039A45DA0407D56AC8B6 /* MLXLMCommon in Frameworks */,
+				E57359A6421184BC7F45F600 /* MLXVLM in Frameworks */,
+				1A7C748DE2271264586B9D65 /* Transformers in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
 		0A509F5F1E4A0DEA2CAFB4E1 /* Speech */ = {
@@ -69,6 +101,7 @@
 				CC0AE25667992F54F4007992 /* FallbackVisionEngine.swift */,
 				54CC5380F297FBAF2A6C0B1C /* FastVLMCoreMLEngine.swift */,
 				E6756A1B67F1BD748DA3AEC3 /* VLMEngine.swift */,
+				A103746DD9D6070814CFA867 /* FastVLMRuntime */,
 			);
 			path = Inference;
 			sourceTree = "<group>";
@@ -76,6 +109,7 @@
 		7E5914D7FAF11AAC00E13525 = {
 			isa = PBXGroup;
 			children = (
+				B1420BD1FF1B3215579A234C /* model */,
 				96E2D920F456907BB0F75099 /* App */,
 				539AE590B39E1B5203B20CBF /* Camera */,
 				7764642F4E962B16CCC2F7F6 /* Inference */,
@@ -94,6 +128,16 @@
 				459A199C233D1D7D53507C2A /* VisionAssistantIOSApp.swift */,
 			);
 			path = App;
+			sourceTree = "<group>";
+		};
+		A103746DD9D6070814CFA867 /* FastVLMRuntime */ = {
+			isa = PBXGroup;
+			children = (
+				BBA09C1EE5B5EEE69B98FE46 /* FastVLM.swift */,
+				77E2FDCEF167A1CD580AAA4D /* FastVLMMLXEngine.swift */,
+				01F3E306147C22581CF3131B /* MediaProcessingExtensions.swift */,
+			);
+			path = FastVLMRuntime;
 			sourceTree = "<group>";
 		};
 		B38BCE5C214E9902F324A089 /* Products */ = {
@@ -130,6 +174,8 @@
 			buildConfigurationList = 6D22C4C1973455B83D798C55 /* Build configuration list for PBXNativeTarget "VisionAssistantIOS" */;
 			buildPhases = (
 				60D7890AC9FC5197890D0B62 /* Sources */,
+				B03C66FA98EA3B00157AEF82 /* Resources */,
+				B554AED4B8CC3777CA2BC568 /* Frameworks */,
 			);
 			buildRules = (
 			);
@@ -137,6 +183,13 @@
 			);
 			name = VisionAssistantIOS;
 			packageProductDependencies = (
+				EFD17A7A989961B651EC5D6A /* MLX */,
+				FB4C808DDCDAB50FE9949CED /* MLXFast */,
+				C4168EAFF2725297C38F3F65 /* MLXNN */,
+				F2D9B5A304ADA262CD3F851E /* MLXRandom */,
+				C338FBB55E367827A40A861F /* MLXLMCommon */,
+				F534673711E6F7DDE7A17D45 /* MLXVLM */,
+				CFC4B4A389B320D886885C72 /* Transformers */,
 			);
 			productName = VisionAssistantIOS;
 			productReference = 3B4D4C7B4BD01E3B2CC55F95 /* VisionAssistantIOS.app */;
@@ -150,6 +203,11 @@
 			attributes = {
 				BuildIndependentTargetsInParallel = YES;
 				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					CEF5FA7968DFCF99A4B303BF = {
+						DevelopmentTeam = A67GQPY7V8;
+					};
+				};
 			};
 			buildConfigurationList = DFE9FAD450F992BCF17470D3 /* Build configuration list for PBXProject "VisionAssistantIOS" */;
 			compatibilityVersion = "Xcode 14.0";
@@ -161,6 +219,12 @@
 			);
 			mainGroup = 7E5914D7FAF11AAC00E13525;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				C12324B4BF8C6754547733AF /* XCRemoteSwiftPackageReference "mlx-swift" */,
+				C63AF8D3CC2BD16282B48272 /* XCRemoteSwiftPackageReference "mlx-swift-examples" */,
+				4823678E99D2D5EDC28E7DAB /* XCRemoteSwiftPackageReference "swift-transformers" */,
+			);
+			preferredProjectObjectVersion = 77;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
@@ -168,6 +232,17 @@
 			);
 		};
 /* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		B03C66FA98EA3B00157AEF82 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B630C1CFC1C61CD5AB2500A4 /* model in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		60D7890AC9FC5197890D0B62 /* Sources */ = {
@@ -181,10 +256,13 @@
 				B4211862C2FF7C917C8E170E /* CompositeVisionEngine.swift in Sources */,
 				3C979A1361C7CCC70468DC31 /* ContentView.swift in Sources */,
 				C97C8A7A44150C8D551F1E7E /* FallbackVisionEngine.swift in Sources */,
+				4A9541D9B58CBB21B39008A5 /* FastVLM.swift in Sources */,
 				715607AB3D9AF207009EF7EB /* FastVLMCoreMLEngine.swift in Sources */,
+				49E91EB781325B7F16DA9056 /* FastVLMMLXEngine.swift in Sources */,
 				F07C61EFE65AB33C117F19C4 /* FederatedLearningClient.swift in Sources */,
 				6FA5AAECA81EBA5445519FEC /* FederatedModels.swift in Sources */,
 				F036485F510B3A8110DEA0CC /* IntentPersonalizationStore.swift in Sources */,
+				2B25FA84B76F0FCA746884F6 /* MediaProcessingExtensions.swift in Sources */,
 				C785830E9C23CCB13BF5C137 /* SpeechService.swift in Sources */,
 				1967FAC89978146A818DBA9F /* TTSService.swift in Sources */,
 				2513AC0A744E6E434E3F3F14 /* VLMEngine.swift in Sources */,
@@ -230,6 +308,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = A67GQPY7V8;
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
@@ -240,10 +319,10 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.2;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
-				PRODUCT_BUNDLE_IDENTIFIER = com.example.VisionAssistantIOS;
+				PRODUCT_BUNDLE_IDENTIFIER = com.devdesai.visionassistantios;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
 				SWIFT_COMPILATION_MODE = wholemodule;
@@ -256,17 +335,12 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				CODE_SIGN_IDENTITY = "Apple Development";
-				CODE_SIGN_STYLE = Automatic;
-				DEVELOPMENT_TEAM = A67GQPY7V8;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
 				INFOPLIST_FILE = Support/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.devdesai.visionassistantios;
-				PROVISIONING_PROFILE_SPECIFIER = "";
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
@@ -276,17 +350,12 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				CODE_SIGN_IDENTITY = "Apple Development";
-				CODE_SIGN_STYLE = Automatic;
-				DEVELOPMENT_TEAM = A67GQPY7V8;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
 				INFOPLIST_FILE = Support/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.devdesai.visionassistantios;
-				PROVISIONING_PROFILE_SPECIFIER = "";
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
@@ -327,6 +396,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
 				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = A67GQPY7V8;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
@@ -343,11 +413,11 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.2;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
-				PRODUCT_BUNDLE_IDENTIFIER = com.example.VisionAssistantIOS;
+				PRODUCT_BUNDLE_IDENTIFIER = com.devdesai.visionassistantios;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
@@ -378,6 +448,71 @@
 			defaultConfigurationName = Debug;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		4823678E99D2D5EDC28E7DAB /* XCRemoteSwiftPackageReference "swift-transformers" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/huggingface/swift-transformers";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 0.1.18;
+			};
+		};
+		C12324B4BF8C6754547733AF /* XCRemoteSwiftPackageReference "mlx-swift" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/ml-explore/mlx-swift";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 0.21.2;
+			};
+		};
+		C63AF8D3CC2BD16282B48272 /* XCRemoteSwiftPackageReference "mlx-swift-examples" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/ml-explore/mlx-swift-examples";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.21.2;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		C338FBB55E367827A40A861F /* MLXLMCommon */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C63AF8D3CC2BD16282B48272 /* XCRemoteSwiftPackageReference "mlx-swift-examples" */;
+			productName = MLXLMCommon;
+		};
+		C4168EAFF2725297C38F3F65 /* MLXNN */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C12324B4BF8C6754547733AF /* XCRemoteSwiftPackageReference "mlx-swift" */;
+			productName = MLXNN;
+		};
+		CFC4B4A389B320D886885C72 /* Transformers */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 4823678E99D2D5EDC28E7DAB /* XCRemoteSwiftPackageReference "swift-transformers" */;
+			productName = Transformers;
+		};
+		EFD17A7A989961B651EC5D6A /* MLX */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C12324B4BF8C6754547733AF /* XCRemoteSwiftPackageReference "mlx-swift" */;
+			productName = MLX;
+		};
+		F2D9B5A304ADA262CD3F851E /* MLXRandom */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C12324B4BF8C6754547733AF /* XCRemoteSwiftPackageReference "mlx-swift" */;
+			productName = MLXRandom;
+		};
+		F534673711E6F7DDE7A17D45 /* MLXVLM */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C63AF8D3CC2BD16282B48272 /* XCRemoteSwiftPackageReference "mlx-swift-examples" */;
+			productName = MLXVLM;
+		};
+		FB4C808DDCDAB50FE9949CED /* MLXFast */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C12324B4BF8C6754547733AF /* XCRemoteSwiftPackageReference "mlx-swift" */;
+			productName = MLXFast;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 71CA61ED066A7A2A7795CF40 /* Project object */;
 }

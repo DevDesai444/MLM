@@ -27,6 +27,7 @@ final class AssistantViewModel: ObservableObject {
 
     private var continuousTask: Task<Void, Never>?
     private var lastSpokenText = ""
+    private let fastVLMRuntimeName: String
 
     private(set) var deviceID: String = UIDevice.current.identifierForVendor?.uuidString ?? UUID().uuidString
 
@@ -34,6 +35,7 @@ final class AssistantViewModel: ObservableObject {
         let modelName = (Bundle.main.object(forInfoDictionaryKey: "FASTVLM_MODEL_NAME") as? String)
             ?? "FastVLMVisionAssistant"
         engine = CompositeVisionEngine(modelName: modelName)
+        fastVLMRuntimeName = engine.fastVLMRuntimeName
 
         let endpoint = (Bundle.main.object(forInfoDictionaryKey: "FEDERATED_ENDPOINT") as? String)
             ?? ProcessInfo.processInfo.environment["FEDERATED_ENDPOINT"]
@@ -62,7 +64,7 @@ final class AssistantViewModel: ObservableObject {
 
             if cameraGranted && speechGranted {
                 statusText = fastVLMAvailable
-                    ? "Running on-device with FastVLM CoreML"
+                    ? "Running on-device with \(fastVLMRuntimeName)"
                     : "Running on-device with fallback analyzer (add FastVLM model)"
             }
         }

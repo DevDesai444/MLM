@@ -2,14 +2,25 @@ name: VisionAssistantIOS
 options:
   minimumXcodeGenVersion: 2.38.0
   deploymentTarget:
-    iOS: 17.0
+    iOS: 18.2
 configs:
   Debug: debug
   Release: release
 settings:
   base:
-    PRODUCT_BUNDLE_IDENTIFIER: com.example.VisionAssistantIOS
+    PRODUCT_BUNDLE_IDENTIFIER: com.devdesai.visionassistantios
+    DEVELOPMENT_TEAM: A67GQPY7V8
     SWIFT_VERSION: 5.0
+packages:
+  mlx-swift:
+    url: https://github.com/ml-explore/mlx-swift
+    from: 0.21.2
+  mlx-swift-examples:
+    url: https://github.com/ml-explore/mlx-swift-examples
+    from: 2.21.2
+  swift-transformers:
+    url: https://github.com/huggingface/swift-transformers
+    from: 0.1.18
 targets:
   VisionAssistantIOS:
     type: application
@@ -21,6 +32,24 @@ targets:
       - path: Inference
       - path: Personalization
       - path: Models
+      - path: FastVLM/model
+        buildPhase: resources
+        type: folder
+    dependencies:
+      - package: mlx-swift
+        product: MLX
+      - package: mlx-swift
+        product: MLXFast
+      - package: mlx-swift
+        product: MLXNN
+      - package: mlx-swift
+        product: MLXRandom
+      - package: mlx-swift-examples
+        product: MLXLMCommon
+      - package: mlx-swift-examples
+        product: MLXVLM
+      - package: swift-transformers
+        product: Transformers
     settings:
       base:
         INFOPLIST_FILE: Support/Info.plist

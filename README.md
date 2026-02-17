@@ -24,7 +24,7 @@ Both target a Siri-like camera assistant that:
 - iOS live-camera assistant source with:
   - `AVFoundation` camera stream
   - on-device speech recognition + TTS
-  - FastVLM CoreML inference adapter + fallback runtime
+  - FastVLM 1.5B on-device runtime (MLX + FastViTHD) + fallback runtime
   - local personalization + federated update client
 
 ## Project Layout
@@ -55,8 +55,8 @@ See:
 - `ios/VisionAssistantIOS/Support/Info.plist.template`
 
 This code is designed to run fully on iPhone (live feed + voice loop). To use
-real FastVLM inference, bundle a compatible `FastVLMVisionAssistant.mlmodelc`
-artifact in your Xcode target.
+real FastVLM inference, populate `ios/VisionAssistantIOS/FastVLM/model` with
+Apple FastVLM 1.5B model files and open the generated Xcode project.
 
 ## Quick Start
 
