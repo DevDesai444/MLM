@@ -15,12 +15,13 @@ final class AssistantViewModel: ObservableObject {
     @Published var autoSpeakEnabled = true
     @Published var fastVLMAvailable = false
     @Published var lastReplySource: ReplySource = .fallback
+    @Published var usingFrontCamera = false
 
     let cameraService = CameraFeedService()
 
     private let speechService = SpeechService()
     private let ttsService = TTSService()
-    private let engine = CompositeVisionEngine()
+    private let engine: CompositeVisionEngine
     private let personalizationStore = IntentPersonalizationStore()
     private let federatedClient: FederatedLearningClient
 
@@ -30,10 +31,18 @@ final class AssistantViewModel: ObservableObject {
     private(set) var deviceID: String = UIDevice.current.identifierForVendor?.uuidString ?? UUID().uuidString
 
     init() {
+        let modelName = (Bundle.main.object(forInfoDictionaryKey: "FASTVLM_MODEL_NAME") as? String)
+            ?? "FastVLMVisionAssistant"
+        engine = CompositeVisionEngine(modelName: modelName)
+
         let endpoint = (Bundle.main.object(forInfoDictionaryKey: "FEDERATED_ENDPOINT") as? String)
             ?? ProcessInfo.processInfo.environment["FEDERATED_ENDPOINT"]
         federatedClient = FederatedLearningClient(endpoint: endpoint)
+
         fastVLMAvailable = engine.isFastVLMAvailable
+        if !fastVLMAvailable {
+            print("[FastVLM] \(engine.fastVLMDiagnostic)")
+        }
     }
 
     func onAppear() {
@@ -93,6 +102,12 @@ final class AssistantViewModel: ObservableObject {
             isListening = false
             statusText = "Speech error: \(error.localizedDescription)"
         }
+    }
+
+    func toggleCamera() {
+        let newPosition = cameraService.toggleCamera()
+        usingFrontCamera = newPosition == .front
+        statusText = usingFrontCamera ? "Front camera active" : "Back camera active"
     }
 
     func submitManualQuery() {

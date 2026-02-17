@@ -32,3 +32,4 @@ targets:
         NSMicrophoneUsageDescription: Microphone is used for voice queries.
         NSSpeechRecognitionUsageDescription: Speech recognition is used to convert voice to text on device.
         FEDERATED_ENDPOINT: http://YOUR-MAC-IP:8080/ios/federated/intent-update
+        FASTVLM_MODEL_NAME: FastVLMVisionAssistant

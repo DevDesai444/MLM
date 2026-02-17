@@ -4,13 +4,23 @@ import Foundation
 final class CompositeVisionEngine: VisionLanguageEngine {
     private let fastVLM: FastVLMCoreMLEngine?
     private let fallback = FallbackVisionEngine()
+    private(set) var fastVLMDiagnostic: String = ""
 
     var isFastVLMAvailable: Bool {
         fastVLM != nil
     }
 
     init(modelName: String = "FastVLMVisionAssistant") {
-        fastVLM = try? FastVLMCoreMLEngine(modelName: modelName)
+        do {
+            let engine = try FastVLMCoreMLEngine(modelName: modelName)
+            fastVLM = engine
+            fastVLMDiagnostic = "Loaded CoreML model: \(engine.loadedModelPath)"
+            print("[FastVLM] \(fastVLMDiagnostic)")
+        } catch {
+            fastVLM = nil
+            fastVLMDiagnostic = "Unavailable: \(error.localizedDescription)"
+            print("[FastVLM] \(fastVLMDiagnostic)")
+        }
     }
 
     func generateReply(
@@ -26,6 +36,7 @@ final class CompositeVisionEngine: VisionLanguageEngine {
                     predictedIntent: predictedIntent
                 )
             } catch {
+                print("[FastVLM] Inference failed, using fallback: \(error.localizedDescription)")
                 return try await fallback.generateReply(
                     from: frame,
                     query: query,

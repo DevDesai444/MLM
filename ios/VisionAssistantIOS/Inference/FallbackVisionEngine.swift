@@ -35,7 +35,7 @@ final class FallbackVisionEngine: VisionLanguageEngine {
         } else if lowerQuery.contains("danger") || lowerQuery.contains("safe") {
             fragments.append("I cannot guarantee safety; verify critical conditions directly.")
         } else if lowerQuery.contains("what") || lowerQuery.contains("describe") {
-            fragments.append("I am using fallback visual analysis because FastVLM model artifact is not loaded.")
+            fragments.append("I am using fallback visual analysis right now.")
         }
 
         if fragments.isEmpty {

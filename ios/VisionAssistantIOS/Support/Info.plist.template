@@ -12,5 +12,7 @@
     <string>Speech recognition is used to convert voice to text on device.</string>
     <key>FEDERATED_ENDPOINT</key>
     <string>http://YOUR-MAC-IP:8080/ios/federated/intent-update</string>
+    <key>FASTVLM_MODEL_NAME</key>
+    <string>FastVLMVisionAssistant</string>
 </dict>
 </plist>

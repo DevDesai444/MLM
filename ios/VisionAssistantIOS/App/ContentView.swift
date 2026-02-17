@@ -31,6 +31,15 @@ struct ContentView: View {
     private var bottomSpeechBar: some View {
         HStack(spacing: 10) {
             Button {
+                viewModel.toggleCamera()
+            } label: {
+                Image(systemName: "arrow.triangle.2.circlepath.camera.fill")
+                    .font(.system(size: 20, weight: .semibold))
+                    .foregroundColor(viewModel.usingFrontCamera ? Color(red: 0.27, green: 0.31, blue: 0.88) : Color.black.opacity(0.65))
+                    .frame(width: 40, height: 40)
+            }
+
+            Button {
                 viewModel.toggleContinuousMode()
             } label: {
                 Image(systemName: viewModel.continuousModeEnabled ? "waveform.circle.fill" : "waveform.circle")

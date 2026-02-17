@@ -22,6 +22,8 @@
 	<string>1</string>
 	<key>FEDERATED_ENDPOINT</key>
 	<string>http://YOUR-MAC-IP:8080/ios/federated/intent-update</string>
+	<key>FASTVLM_MODEL_NAME</key>
+	<string>FastVLMVisionAssistant</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Camera is used for live visual assistance.</string>
 	<key>NSMicrophoneUsageDescription</key>

@@ -50,6 +50,7 @@ You need full Xcode installed (Command Line Tools alone are not enough for iPhon
 4. Set deployment target to iOS 17.0+.
 5. Add your CoreML FastVLM model artifact to the app bundle:
    - compiled model name expected by default: `FastVLMVisionAssistant.mlmodelc`
+   - or set `FASTVLM_MODEL_NAME` in `Info.plist` to your model name (without extension)
    - expected input names: `image` (pixel buffer), `prompt` (string)
    - expected output names: `response` or `text` (string)
    - optional outputs: `confidence` (double), `should_speak` (int)
@@ -84,3 +85,5 @@ open VisionAssistantIOS.xcodeproj
 ## FastVLM Notes
 
 If `FastVLMVisionAssistant.mlmodelc` is not bundled, app falls back to OCR/light-based analysis to remain functional.
+
+To debug load/inference issues, check Xcode console logs prefixed with `[FastVLM]`.

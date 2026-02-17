@@ -44,5 +44,18 @@ final class PreviewContainerView: UIView {
         } else if connection.isVideoOrientationSupported {
             connection.videoOrientation = .portrait
         }
+
+        if connection.isVideoMirroringSupported {
+            connection.automaticallyAdjustsVideoMirroring = false
+            connection.isVideoMirrored = isUsingFrontCamera()
+        }
+    }
+
+    private func isUsingFrontCamera() -> Bool {
+        guard let session = previewLayer.session else {
+            return false
+        }
+        let input = session.inputs.compactMap { $0 as? AVCaptureDeviceInput }.first
+        return input?.device.position == .front
     }
 }
