@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleDisplayName</key>
+    <string>Vision Assistant</string>
+    <key>NSCameraUsageDescription</key>
+    <string>Camera is used for live visual assistance.</string>
+    <key>NSMicrophoneUsageDescription</key>
+    <string>Microphone is used for voice queries.</string>
+    <key>NSSpeechRecognitionUsageDescription</key>
+    <string>Speech recognition is used to convert voice to text on device.</string>
+    <key>FEDERATED_ENDPOINT</key>
+    <string>http://YOUR-MAC-IP:8080/ios/federated/intent-update</string>
+</dict>
+</plist>
