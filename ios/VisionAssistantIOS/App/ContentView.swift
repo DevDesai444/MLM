@@ -3,6 +3,7 @@ import SwiftUI
 struct ContentView: View {
     @ObservedObject var viewModel: AssistantViewModel
     @FocusState private var queryFocused: Bool
+    private let composerPeach = Color(red: 0.91, green: 0.66, blue: 0.62)
 
     var body: some View {
         ZStack {
@@ -13,7 +14,7 @@ struct ContentView: View {
                 colors: [
                     Color.black.opacity(0.12),
                     Color.black.opacity(0.0),
-                    Color.black.opacity(0.22)
+                    Color.black.opacity(0.20)
                 ],
                 startPoint: .top,
                 endPoint: .bottom
@@ -21,88 +22,115 @@ struct ContentView: View {
             .ignoresSafeArea()
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            bottomSpeechBar
+            composerContainer
         }
         .onTapGesture {
             queryFocused = false
         }
     }
 
-    private var bottomSpeechBar: some View {
-        HStack(spacing: 10) {
+    private var composerContainer: some View {
+        VStack(spacing: 10) {
+            messageComposerBar
+        }
+        .padding(.horizontal, 12)
+        .padding(.top, 6)
+        .padding(.bottom, queryFocused ? 4 : 10)
+        .animation(.spring(response: 0.26, dampingFraction: 0.9), value: queryFocused)
+    }
+
+    private var messageComposerBar: some View {
+        HStack(spacing: 12) {
             Button {
                 viewModel.toggleCamera()
             } label: {
-                Image(systemName: "arrow.triangle.2.circlepath.camera.fill")
-                    .font(.system(size: 20, weight: .semibold))
-                    .foregroundColor(viewModel.usingFrontCamera ? Color(red: 0.27, green: 0.31, blue: 0.88) : Color.black.opacity(0.65))
-                    .frame(width: 40, height: 40)
+                ZStack {
+                    Circle()
+                        .fill(Color.black.opacity(0.92))
+                    Image(systemName: viewModel.usingFrontCamera ? "camera.rotate.fill" : "camera.fill")
+                        .font(.system(size: 19, weight: .semibold))
+                        .foregroundColor(.white)
+                }
+                .frame(width: 50, height: 50)
             }
 
-            Button {
-                viewModel.toggleContinuousMode()
-            } label: {
-                Image(systemName: viewModel.continuousModeEnabled ? "waveform.circle.fill" : "waveform.circle")
-                    .font(.system(size: 22, weight: .semibold))
-                    .foregroundColor(viewModel.continuousModeEnabled ? Color.orange : Color.black.opacity(0.65))
-                    .frame(width: 40, height: 40)
-            }
+            Rectangle()
+                .fill(Color.white.opacity(0.55))
+                .frame(width: 2, height: 34)
+                .clipShape(Capsule())
 
-            TextField("Optional text query", text: $viewModel.manualQuery)
+            TextField("Message...", text: $viewModel.manualQuery)
                 .focused($queryFocused)
                 .textInputAutocapitalization(.sentences)
                 .disableAutocorrection(false)
-                .font(.system(size: 16, weight: .medium, design: .rounded))
-                .foregroundColor(Color.black.opacity(0.86))
+                .font(.system(size: 17, weight: .medium, design: .rounded))
+                .foregroundColor(Color.black.opacity(0.72))
                 .submitLabel(.send)
                 .onSubmit {
                     queryFocused = false
                     viewModel.submitManualQuery()
                 }
+                .tint(Color.black.opacity(0.75))
 
-            Button {
-                queryFocused = false
-                viewModel.submitManualQuery()
-            } label: {
-                Image(systemName: "arrow.up.circle.fill")
-                    .font(.system(size: 26, weight: .semibold))
-                    .foregroundColor(Color(red: 0.08, green: 0.44, blue: 0.96))
-            }
-
-            Button {
-                queryFocused = false
-                viewModel.toggleListening()
-            } label: {
-                ZStack {
-                    Circle()
-                        .fill(
-                            viewModel.isListening
-                                ? Color(red: 0.78, green: 0.18, blue: 0.18)
-                                : Color(red: 0.01, green: 0.57, blue: 0.47)
-                        )
-                    Image(systemName: viewModel.isListening ? "stop.fill" : "mic.fill")
-                        .font(.system(size: 16, weight: .bold))
-                        .foregroundColor(.white)
+            HStack(spacing: 14) {
+                composerIconButton(
+                    systemName: viewModel.isListening ? "mic.fill" : "mic",
+                    active: viewModel.isListening
+                ) {
+                    queryFocused = false
+                    viewModel.toggleListening()
                 }
-                .frame(width: 40, height: 40)
+
+                composerIconButton(
+                    systemName: viewModel.continuousModeEnabled ? "photo.on.rectangle.angled" : "photo",
+                    active: viewModel.continuousModeEnabled
+                ) {
+                    queryFocused = false
+                    viewModel.toggleContinuousMode()
+                }
+
+                composerIconButton(systemName: "plus.circle", active: false) {
+                    queryFocused = false
+                    viewModel.submitManualQuery()
+                }
             }
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 10)
+        .padding(.horizontal, 10)
+        .padding(.vertical, 9)
         .background(
-            RoundedRectangle(cornerRadius: 24, style: .continuous)
-                .fill(Color.white.opacity(0.26))
-                .background(
-                    .ultraThinMaterial,
-                    in: RoundedRectangle(cornerRadius: 24, style: .continuous)
+            RoundedRectangle(cornerRadius: 34, style: .continuous)
+                .fill(
+                    LinearGradient(
+                        colors: [
+                            composerPeach.opacity(0.98),
+                            Color(red: 0.86, green: 0.62, blue: 0.58).opacity(0.96)
+                        ],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    )
                 )
                 .overlay(
-                    RoundedRectangle(cornerRadius: 24, style: .continuous)
-                        .stroke(Color.white.opacity(0.55), lineWidth: 1)
+                    RoundedRectangle(cornerRadius: 34, style: .continuous)
+                        .stroke(Color.white.opacity(0.38), lineWidth: 1)
                 )
+                .shadow(color: Color.black.opacity(0.24), radius: 16, x: 0, y: 6)
         )
-        .padding(.horizontal, 14)
-        .padding(.bottom, queryFocused ? 6 : 12)
-        .animation(.spring(response: 0.22, dampingFraction: 0.92), value: queryFocused)
+    }
+
+    private func composerIconButton(
+        systemName: String,
+        active: Bool,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            Image(systemName: systemName)
+                .font(.system(size: 30, weight: .regular))
+                .foregroundColor(active ? Color.white : Color.black.opacity(0.92))
+                .frame(width: 34, height: 34)
+                .background(
+                    Circle()
+                        .fill(active ? Color.black.opacity(0.88) : Color.clear)
+                )
+        }
     }
 }
