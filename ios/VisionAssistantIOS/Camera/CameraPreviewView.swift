@@ -9,11 +9,13 @@ struct CameraPreviewView: UIViewRepresentable {
         let view = PreviewContainerView()
         view.previewLayer.session = session
         view.previewLayer.videoGravity = .resizeAspectFill
+        view.updateVideoOrientation()
         return view
     }
 
     func updateUIView(_ uiView: PreviewContainerView, context: Context) {
         uiView.previewLayer.session = session
+        uiView.updateVideoOrientation()
     }
 }
 
@@ -24,5 +26,23 @@ final class PreviewContainerView: UIView {
 
     var previewLayer: AVCaptureVideoPreviewLayer {
         layer as! AVCaptureVideoPreviewLayer
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        previewLayer.frame = bounds
+        updateVideoOrientation()
+    }
+
+    func updateVideoOrientation() {
+        guard let connection = previewLayer.connection else {
+            return
+        }
+
+        if connection.isVideoRotationAngleSupported(90) {
+            connection.videoRotationAngle = 90
+        } else if connection.isVideoOrientationSupported {
+            connection.videoOrientation = .portrait
+        }
     }
 }
