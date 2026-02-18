@@ -1,16 +1,20 @@
 import SwiftUI
+import UIKit
 
 struct ContentView: View {
     @ObservedObject var viewModel: AssistantViewModel
     @FocusState private var queryFocused: Bool
+    @StateObject private var keyboardObserver = KeyboardObserver()
     private let composerPeach = Color(red: 0.91, green: 0.66, blue: 0.62)
-    private let composerPeachDeep = Color(red: 0.86, green: 0.62, blue: 0.58)
+    private let composerPeachDeep = Color(red: 0.88, green: 0.62, blue: 0.58)
 
     var body: some View {
         GeometryReader { proxy in
-            let metrics = ComposerMetrics(for: proxy.size.width, bottomInset: proxy.safeAreaInsets.bottom)
+            let metrics = ComposerMetrics(for: proxy.size, bottomInset: proxy.safeAreaInsets.bottom)
+            let keyboardHeight = keyboardObserver.visibleHeight(bottomInset: proxy.safeAreaInsets.bottom)
+            let composerBottomPadding = max(metrics.restBottomPadding, keyboardHeight + metrics.keyboardGap)
 
-            ZStack {
+            ZStack(alignment: .bottom) {
                 CameraPreviewView(session: viewModel.cameraService.session)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .ignoresSafeArea()
@@ -25,31 +29,24 @@ struct ContentView: View {
                     endPoint: .bottom
                 )
                 .ignoresSafeArea()
+
+                messageComposerBar(metrics: metrics)
+                    .padding(.horizontal, metrics.outerHorizontalPadding)
+                    .padding(.bottom, composerBottomPadding)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .overlay(alignment: .bottom) {
-                composerContainer(metrics: metrics)
-            }
+            .ignoresSafeArea(.keyboard, edges: .bottom)
             .contentShape(Rectangle())
-            .onTapGesture {
-                queryFocused = false
-            }
+            .onTapGesture { queryFocused = false }
+            .animation(.spring(response: 0.30, dampingFraction: 0.90), value: keyboardHeight)
+            .animation(.spring(response: 0.26, dampingFraction: 0.88), value: queryFocused)
         }
-    }
-
-    private func composerContainer(metrics: ComposerMetrics) -> some View {
-        VStack(spacing: metrics.stackSpacing) {
-            messageComposerBar(metrics: metrics)
-        }
-        .padding(.horizontal, metrics.outerHorizontalPadding)
-        .padding(.top, metrics.outerTopPadding)
-        .padding(.bottom, queryFocused ? metrics.focusedBottomPadding : metrics.restBottomPadding)
-        .animation(.spring(response: 0.26, dampingFraction: 0.9), value: queryFocused)
     }
 
     private func messageComposerBar(metrics: ComposerMetrics) -> some View {
         HStack(spacing: metrics.innerRowSpacing) {
             Button {
+                queryFocused = false
                 viewModel.toggleCamera()
             } label: {
                 ZStack {
@@ -74,18 +71,23 @@ struct ContentView: View {
                 .frame(width: 2, height: metrics.dividerHeight)
                 .clipShape(Capsule())
 
-            TextField("Message...", text: $viewModel.manualQuery)
+            TextField(
+                "",
+                text: $viewModel.manualQuery,
+                prompt: Text("Message...")
+                    .foregroundColor(Color.white.opacity(0.50))
+            )
                 .focused($queryFocused)
                 .textInputAutocapitalization(.sentences)
                 .disableAutocorrection(false)
                 .font(.system(size: metrics.inputFontSize, weight: .medium, design: .rounded))
-                .foregroundColor(Color.black.opacity(0.72))
+                .foregroundColor(Color.white.opacity(0.92))
                 .submitLabel(.send)
                 .onSubmit {
                     queryFocused = false
                     viewModel.submitManualQuery()
                 }
-                .tint(Color.black.opacity(0.75))
+                .tint(Color.white.opacity(0.95))
                 .layoutPriority(1)
 
             HStack(spacing: metrics.trailingIconSpacing) {
@@ -107,7 +109,7 @@ struct ContentView: View {
                     viewModel.toggleContinuousMode()
                 }
 
-                composerIconButton(systemName: "plus.circle", active: false, metrics: metrics) {
+                composerIconButton(systemName: "plus", active: false, metrics: metrics) {
                     queryFocused = false
                     viewModel.submitManualQuery()
                 }
@@ -154,11 +156,9 @@ struct ContentView: View {
     }
 
     private struct ComposerMetrics {
-        let stackSpacing: CGFloat
         let outerHorizontalPadding: CGFloat
-        let outerTopPadding: CGFloat
-        let focusedBottomPadding: CGFloat
         let restBottomPadding: CGFloat
+        let keyboardGap: CGFloat
         let innerRowSpacing: CGFloat
         let cameraButtonSize: CGFloat
         let cameraIconSize: CGFloat
@@ -172,29 +172,82 @@ struct ContentView: View {
         let cornerRadius: CGFloat
         let shadowRadius: CGFloat
 
-        init(for screenWidth: CGFloat, bottomInset: CGFloat) {
-            let scale = min(max(screenWidth / 430.0, 0.82), 1.20)
+        init(for size: CGSize, bottomInset: CGFloat) {
+            let widthScale = min(max(size.width / 430.0, 0.80), 1.20)
+            let heightScale = min(max(size.height / 932.0, 0.80), 1.14)
+            let scale = min(widthScale, heightScale)
 
-            stackSpacing = 10 * scale
-            outerHorizontalPadding = max(10, screenWidth * 0.028)
-            outerTopPadding = 6 * scale
-            focusedBottomPadding = bottomInset + (6 * scale)
+            outerHorizontalPadding = max(12, size.width * 0.035)
             restBottomPadding = bottomInset + (10 * scale)
+            keyboardGap = 8 * scale
 
             innerRowSpacing = 12 * scale
-            cameraButtonSize = 50 * scale
+            cameraButtonSize = 48 * scale
             cameraIconSize = 19 * scale
             dividerHeight = 34 * scale
 
-            inputFontSize = 17 * scale
-            trailingIconFontSize = 30 * scale
+            inputFontSize = 16.5 * scale
+            trailingIconFontSize = 29 * scale
             trailingIconFrame = 34 * scale
-            trailingIconSpacing = 14 * scale
+            trailingIconSpacing = 12 * scale
 
-            barHorizontalPadding = 10 * scale
+            barHorizontalPadding = 12 * scale
             barVerticalPadding = 9 * scale
             cornerRadius = 34 * scale
             shadowRadius = 16 * scale
         }
+    }
+}
+
+private final class KeyboardObserver: ObservableObject {
+    @Published private(set) var keyboardHeight: CGFloat = 0
+    private var notificationTokens: [NSObjectProtocol] = []
+
+    init() {
+        let center = NotificationCenter.default
+        notificationTokens.append(
+            center.addObserver(
+                forName: UIResponder.keyboardWillChangeFrameNotification,
+                object: nil,
+                queue: .main
+            ) { [weak self] notification in
+                self?.handle(notification: notification)
+            }
+        )
+        notificationTokens.append(
+            center.addObserver(
+                forName: UIResponder.keyboardWillHideNotification,
+                object: nil,
+                queue: .main
+            ) { [weak self] _ in
+                self?.keyboardHeight = 0
+            }
+        )
+    }
+
+    deinit {
+        let center = NotificationCenter.default
+        for token in notificationTokens {
+            center.removeObserver(token)
+        }
+    }
+
+    func visibleHeight(bottomInset: CGFloat) -> CGFloat {
+        max(0, keyboardHeight - bottomInset)
+    }
+
+    private func handle(notification: Notification) {
+        guard
+            let frame = notification.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect,
+            let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
+            let window = windowScene.windows.first
+        else {
+            keyboardHeight = 0
+            return
+        }
+
+        let keyboardTop = frame.minY
+        let visible = max(0, window.bounds.height - keyboardTop)
+        keyboardHeight = visible
     }
 }

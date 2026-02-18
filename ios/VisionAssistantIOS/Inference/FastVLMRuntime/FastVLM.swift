@@ -130,7 +130,7 @@ private enum Language {
         }
 
         public func callAsFunction(
-            _ x: MLXArray, mask: MLXArray? = nil, cache: KVCache?
+            _ x: MLXArray, maskMode: MLXFast.ScaledDotProductAttentionMaskMode? = nil, cache: KVCache?
         ) -> MLXArray {
             let (B, L) = (x.dim(0), x.dim(1))
 
@@ -144,7 +144,6 @@ private enum Language {
             values = values.reshaped(B, L, kvHeads, headDim).transposed(0, 2, 1, 3)
 
             let offset = cache?.offset ?? 0
-            let mask = mask?[0..., 0 ..< keys.dim(-2)]
 
             queries = rotaryEmbedding(queries, offset: offset)
             keys = rotaryEmbedding(keys, offset: offset)
@@ -154,7 +153,11 @@ private enum Language {
             }
 
             let output = MLXFast.scaledDotProductAttention(
-                queries: queries, keys: keys, values: values, scale: scale, mask: mask
+                queries: queries,
+                keys: keys,
+                values: values,
+                scale: scale,
+                mask: maskMode ?? .none
             )
             .transposed(0, 2, 1, 3)
             .reshaped(B, L, -1)
@@ -198,9 +201,9 @@ private enum Language {
         }
 
         public func callAsFunction(
-            _ x: MLXArray, mask: MLXArray? = nil, cache: KVCache?
+            _ x: MLXArray, maskMode: MLXFast.ScaledDotProductAttentionMaskMode? = nil, cache: KVCache?
         ) -> MLXArray {
-            var r = attention(inputLayerNorm(x), mask: mask, cache: cache)
+            var r = attention(inputLayerNorm(x), maskMode: maskMode, cache: cache)
             let h = x + r
             r = mlp(postAttentionLayerNorm(h))
             let out = h + r
@@ -240,10 +243,10 @@ private enum Language {
                 fatalError("one of inputs or inputEmbedding must be non-nil")
             }
 
-            let mask = createAttentionMask(h: h, cache: cache)
+            let maskMode = createAttentionMask(h: h, cache: cache)
 
             for (i, layer) in layers.enumerated() {
-                h = layer(h, mask: mask, cache: cache?[i])
+                h = layer(h, maskMode: maskMode, cache: cache?[i])
             }
 
             return norm(h)
@@ -322,7 +325,7 @@ private enum Vision {
                 return loadedModel
             }
 
-            let modelDirectory = FastVLM.modelConfiguration.directory
+            let modelDirectory = FastVLM.modelConfiguration.modelDirectory()
             guard let modelURL = resolveVisionModelURL(in: modelDirectory) else {
                 throw VisionModelError.modelNotFound
             }
@@ -515,14 +518,26 @@ public class FastVLMProcessor: UserInputProcessor {
         return (array, .init(0, array.dim(2), array.dim(3)))
     }
 
+    private func asMessages(_ prompt: UserInput.Prompt) -> [Message] {
+        switch prompt {
+        case .text(let text):
+            return [["role": "user", "content": text]]
+        case .messages(let messages):
+            return messages
+        case .chat(let chat):
+            return DefaultMessageGenerator().generate(messages: chat)
+        }
+    }
+
     public func prepare(prompt: UserInput.Prompt, imageTHW: THW?) -> String {
-        var messages = prompt.asMessages()
-        if messages[0]["role"] != "system" {
+        var messages = asMessages(prompt)
+        let firstRole = messages.first?["role"] as? String
+        if firstRole != "system" {
             messages.insert(["role": "system", "content": "You are a helpful assistant."], at: 0)
         }
 
         let lastIndex = messages.count - 1
-        var lastMessage = messages[lastIndex]["content"] ?? ""
+        var lastMessage = messages[lastIndex]["content"] as? String ?? ""
 
         // processing_llava.py
         if let imageTHW {
@@ -546,13 +561,15 @@ public class FastVLMProcessor: UserInputProcessor {
         return
             messages
             .map {
-                "<|im_start|>\($0["role"] ?? "user")\n\($0["content"] ?? "")<|im_end|>"
+                let role = $0["role"] as? String ?? "user"
+                let content = $0["content"] as? String ?? ""
+                return "<|im_start|>\(role)\n\(content)<|im_end|>"
             }
             .joined(separator: "\n")
             + "\n<|im_start|>assistant\n"
     }
 
-    public func prepare(input: UserInput) throws -> LMInput {
+    public func prepare(input: UserInput) async throws -> LMInput {
         if input.images.isEmpty {
             // just a straight text prompt
             let prompt = prepare(prompt: input.prompt, imageTHW: nil)
@@ -566,7 +583,7 @@ public class FastVLMProcessor: UserInputProcessor {
 
         let (pixels, thw) = try preprocess(
             image: input.images[0].asCIImage(), processing: input.processing)
-        let image = LMInput.ProcessedImage(pixels: pixels, imageGridThw: [thw])
+        let image = LMInput.ProcessedImage(pixels: pixels, frames: [thw])
 
         let prompt = prepare(prompt: input.prompt, imageTHW: thw)
         let promptTokens = tokenizer.encode(text: prompt)
@@ -657,10 +674,10 @@ public class FastVLM: Module, VLMModel, KVCacheDimensionProvider {
         self._multiModalProjector.wrappedValue = FastVLMMultiModalProjector(config)
     }
 
-    private func inputEmbeddings(inputIds: MLXArray, pixelValues: MLXArray?, gridThw: [THW]?)
+    private func inputEmbeddings(inputIds: MLXArray, pixelValues: MLXArray?, frames: [THW]?)
         -> MLXArray
     {
-        guard let pixelValues, let gridThw else {
+        guard let pixelValues, let frames else {
             return languageModel(inputIds).logits
         }
 
@@ -668,7 +685,7 @@ public class FastVLM: Module, VLMModel, KVCacheDimensionProvider {
         let inputEmbeds = languageModel.model.embedTokens(inputIds)
 
         // Get the ouptut hidden states from the vision model
-        let imageFeaturesCoreML = self.visionModel(pixelValues, gridThw: gridThw)
+        let imageFeaturesCoreML = self.visionModel(pixelValues, gridThw: frames)
         let imageFeatures = multiModalProjector(imageFeaturesCoreML)
 
         // Insert special image tokens in the input_ids
@@ -695,13 +712,13 @@ public class FastVLM: Module, VLMModel, KVCacheDimensionProvider {
     public func prepare(_ input: LMInput, cache: [any KVCache], windowSize: Int?) throws
         -> PrepareResult
     {
-        let gridThw = input.image?.imageGridThw
+        let frames = input.image?.frames
 
         let dtype = DType.float32
         let pixels = input.image?.pixels.asType(dtype)
 
         let inputEmbeddings = self.inputEmbeddings(
-            inputIds: input.text.tokens, pixelValues: pixels, gridThw: gridThw)
+            inputIds: input.text.tokens, pixelValues: pixels, frames: frames)
 
         let result = languageModel(nil, cache: cache, inputEmbedding: inputEmbeddings)
 

@@ -23,7 +23,10 @@ actor IntentPersonalizationStore {
         fileURL = directory.appendingPathComponent(filename)
         intentTokenWeights = Dictionary(uniqueKeysWithValues: AssistantIntent.allCases.map { ($0.rawValue, [:]) })
 
-        loadFromDisk()
+        if let state = Self.loadState(from: fileURL) {
+            exampleCount = state.exampleCount
+            intentTokenWeights = state.intentTokenWeights
+        }
     }
 
     func predictIntent(for query: String) -> AssistantIntent {
@@ -115,17 +118,16 @@ actor IntentPersonalizationStore {
         keywords.contains { text.contains($0) }
     }
 
-    private func loadFromDisk() {
+    private static func loadState(from fileURL: URL) -> StoreState? {
         guard let data = try? Data(contentsOf: fileURL) else {
-            return
+            return nil
         }
 
         guard let state = try? JSONDecoder().decode(StoreState.self, from: data) else {
-            return
+            return nil
         }
 
-        exampleCount = state.exampleCount
-        intentTokenWeights = state.intentTokenWeights
+        return state
     }
 
     private func persistToDisk() {

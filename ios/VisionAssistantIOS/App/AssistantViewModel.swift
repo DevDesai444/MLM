@@ -28,6 +28,8 @@ final class AssistantViewModel: ObservableObject {
     private var continuousTask: Task<Void, Never>?
     private var lastSpokenText = ""
     private let fastVLMRuntimeName: String
+    private var shouldAutoListen = true
+    private var shouldResumeListeningAfterSpeech = false
 
     private(set) var deviceID: String = UIDevice.current.identifierForVendor?.uuidString ?? UUID().uuidString
 
@@ -45,9 +47,19 @@ final class AssistantViewModel: ObservableObject {
         if !fastVLMAvailable {
             print("[FastVLM] \(engine.fastVLMDiagnostic)")
         }
+
+        ttsService.onSpeakingChanged = { [weak self] speaking in
+            Task { @MainActor [weak self] in
+                guard let self else { return }
+                guard !speaking, self.shouldResumeListeningAfterSpeech else { return }
+                self.shouldResumeListeningAfterSpeech = false
+                self.startListeningIfNeeded(updateStatus: false)
+            }
+        }
     }
 
     func onAppear() {
+        shouldAutoListen = true
         Task {
             let cameraGranted = await cameraService.requestPermissionIfNeeded()
             let speechGranted = await speechService.requestPermissionsIfNeeded()
@@ -63,6 +75,7 @@ final class AssistantViewModel: ObservableObject {
             }
 
             if cameraGranted && speechGranted {
+                startListeningIfNeeded(updateStatus: false)
                 statusText = fastVLMAvailable
                     ? "Running on-device with \(fastVLMRuntimeName)"
                     : "Running on-device with fallback analyzer (add FastVLM model)"
@@ -71,7 +84,10 @@ final class AssistantViewModel: ObservableObject {
     }
 
     func onDisappear() {
+        shouldAutoListen = false
+        shouldResumeListeningAfterSpeech = false
         speechService.stopTranscription()
+        isListening = false
         cameraService.stop()
         continuousTask?.cancel()
         continuousTask = nil
@@ -79,30 +95,15 @@ final class AssistantViewModel: ObservableObject {
     }
 
     func toggleListening() {
-        if isListening {
+        if shouldAutoListen {
+            shouldAutoListen = false
+            shouldResumeListeningAfterSpeech = false
             speechService.stopTranscription()
             isListening = false
-            statusText = "Listening stopped"
-            return
-        }
-
-        do {
-            try speechService.startTranscription { [weak self] update in
-                Task { @MainActor [weak self] in
-                    guard let self else { return }
-                    self.transcript = update.text
-                    if update.isFinal {
-                        self.isListening = false
-                        self.manualQuery = update.text
-                        await self.processQuery(update.text, reinforce: false)
-                    }
-                }
-            }
-            isListening = true
-            statusText = "Listening..."
-        } catch {
-            isListening = false
-            statusText = "Speech error: \(error.localizedDescription)"
+            statusText = "Voice mode paused"
+        } else {
+            shouldAutoListen = true
+            startListeningIfNeeded(updateStatus: true)
         }
     }
 
@@ -202,8 +203,11 @@ final class AssistantViewModel: ObservableObject {
             statusText = "Response ready (\(reply.source.rawValue))"
 
             if autoSpeakEnabled && reply.shouldSpeak && lastSpokenText != reply.text {
+                shouldResumeListeningAfterSpeech = shouldAutoListen
                 ttsService.speak(reply.text)
                 lastSpokenText = reply.text
+            } else if shouldAutoListen {
+                startListeningIfNeeded(updateStatus: false)
             }
 
             if reinforce {
@@ -211,6 +215,50 @@ final class AssistantViewModel: ObservableObject {
             }
         } catch {
             statusText = "Inference error: \(error.localizedDescription)"
+            if shouldAutoListen {
+                startListeningIfNeeded(updateStatus: false)
+            }
+        }
+    }
+
+    private func startListeningIfNeeded(updateStatus: Bool) {
+        guard shouldAutoListen else { return }
+        guard !speechService.isRunning else {
+            isListening = true
+            if updateStatus {
+                statusText = "Listening..."
+            }
+            return
+        }
+
+        do {
+            try speechService.startTranscription { [weak self] update in
+                Task { @MainActor [weak self] in
+                    guard let self else { return }
+                    self.transcript = update.text
+                    if update.isFinal {
+                        self.isListening = false
+                        let query = update.text.trimmingCharacters(in: .whitespacesAndNewlines)
+                        guard !query.isEmpty else {
+                            if self.shouldAutoListen {
+                                self.startListeningIfNeeded(updateStatus: false)
+                            }
+                            return
+                        }
+                        self.manualQuery = query
+                        await self.processQuery(query, reinforce: false)
+                    }
+                }
+            }
+            isListening = true
+            if updateStatus {
+                statusText = "Listening..."
+            }
+        } catch {
+            isListening = false
+            if updateStatus || statusText != "Speech permission denied" {
+                statusText = "Speech error: \(error.localizedDescription)"
+            }
         }
     }
 }

@@ -11,7 +11,7 @@ final class FallbackVisionEngine: VisionLanguageEngine {
         query: String,
         predictedIntent: AssistantIntent
     ) async throws -> AssistantReply {
-        let textLines = try await detectText(in: frame)
+        let textLines = try detectText(in: frame)
         let brightness = estimateBrightness(in: frame)
 
         let lowerQuery = query.lowercased()
@@ -60,33 +60,19 @@ final class FallbackVisionEngine: VisionLanguageEngine {
         return !textLines.isEmpty
     }
 
-    private func detectText(in frame: CVPixelBuffer) async throws -> [String] {
-        try await withCheckedThrowingContinuation { continuation in
-            let request = VNRecognizeTextRequest { request, error in
-                if let error {
-                    continuation.resume(throwing: error)
-                    return
-                }
+    private func detectText(in frame: CVPixelBuffer) throws -> [String] {
+        let request = VNRecognizeTextRequest()
+        request.recognitionLevel = .fast
+        request.usesLanguageCorrection = true
 
-                let observations = (request.results as? [VNRecognizedTextObservation]) ?? []
-                let lines = observations.compactMap { observation in
-                    observation.topCandidates(1).first?.string
-                }
-                continuation.resume(returning: Array(lines.prefix(4)))
-            }
+        let handler = VNImageRequestHandler(cvPixelBuffer: frame, options: [:])
+        try handler.perform([request])
 
-            request.recognitionLevel = .fast
-            request.usesLanguageCorrection = true
-
-            let handler = VNImageRequestHandler(cvPixelBuffer: frame, options: [:])
-            DispatchQueue.global(qos: .userInitiated).async {
-                do {
-                    try handler.perform([request])
-                } catch {
-                    continuation.resume(throwing: error)
-                }
-            }
+        let observations = request.results ?? []
+        let lines = observations.compactMap { observation in
+            observation.topCandidates(1).first?.string
         }
+        return Array(lines.prefix(4))
     }
 
     private func estimateBrightness(in frame: CVPixelBuffer) -> Double {
