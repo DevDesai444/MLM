@@ -3,10 +3,14 @@ import Foundation
 import Speech
 
 final class SpeechService {
-    private let recognizer = SFSpeechRecognizer(locale: Locale.current)
+    private let recognizerLocales: [Locale] = [
+        Locale.current,
+        Locale(identifier: "en-US")
+    ]
     private let audioEngine = AVAudioEngine()
     private var recognitionTask: SFSpeechRecognitionTask?
     private var recognitionRequest: SFSpeechAudioBufferRecognitionRequest?
+    private var activeRecognizer: SFSpeechRecognizer?
 
     var isRunning: Bool {
         audioEngine.isRunning
@@ -20,9 +24,10 @@ final class SpeechService {
 
     func startTranscription(onUpdate: @escaping (SpeechTranscriptUpdate) -> Void) throws {
         guard !audioEngine.isRunning else { return }
-        guard let recognizer, recognizer.isAvailable else {
+        guard let recognizer = resolveRecognizer(), recognizer.isAvailable else {
             throw NSError(domain: "SpeechService", code: 1, userInfo: [NSLocalizedDescriptionKey: "Speech recognizer unavailable"])
         }
+        activeRecognizer = recognizer
 
         recognitionTask?.cancel()
         recognitionTask = nil
@@ -35,7 +40,9 @@ final class SpeechService {
         recognitionRequest = request
 
         let audioSession = AVAudioSession.sharedInstance()
-        try audioSession.setCategory(.playAndRecord, mode: .spokenAudio, options: [.defaultToSpeaker, .duckOthers])
+        try audioSession.setCategory(.record, mode: .measurement, options: [.duckOthers, .allowBluetooth])
+        try audioSession.setPreferredSampleRate(44_100)
+        try audioSession.setPreferredIOBufferDuration(0.005)
         try audioSession.setActive(true, options: .notifyOthersOnDeactivation)
 
         let inputNode = audioEngine.inputNode
@@ -72,6 +79,7 @@ final class SpeechService {
         recognitionTask?.cancel()
         recognitionTask = nil
         recognitionRequest = nil
+        activeRecognizer = nil
 
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
     }
@@ -85,10 +93,19 @@ final class SpeechService {
     }
 
     private func requestMicrophonePermission() async -> Bool {
-        await withCheckedContinuation { continuation in
-            AVAudioSession.sharedInstance().requestRecordPermission { granted in
+        return await withCheckedContinuation { continuation in
+            AVAudioApplication.requestRecordPermission { granted in
                 continuation.resume(returning: granted)
             }
         }
+    }
+
+    private func resolveRecognizer() -> SFSpeechRecognizer? {
+        for locale in recognizerLocales {
+            if let recognizer = SFSpeechRecognizer(locale: locale) {
+                return recognizer
+            }
+        }
+        return SFSpeechRecognizer()
     }
 }
